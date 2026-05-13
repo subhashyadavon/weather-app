@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Weather App</title>
+</head>
+
+<body>
+    <h1>Weather App</h1>
+
+    <input type="text" id="zip" placeholder="Enter ZIP code" />
+    <button onclick="getWeather()">Get Weather</button>
+
+    <div id="result"></div>
+
+    <script>
+        async function getWeather() {
+            const zip = document.getElementById("zip").value;
+
+            try {
+                // Convert ZIP to coordinates
+                const geoResponse = await fetch(
+                    `https://geocoding-api.open-meteo.com/v1/search?name=${zip}&count=1`
+                );
+
+                const geoData = await geoResponse.json();
+
+                if (!geoData.results || geoData.results.length === 0) {
+                    document.getElementById("result").innerHTML =
+                        "Location not found try giving city name instead of zip code";
+                    return;
+                }
+
+                const location = geoData.results[0];
+
+                const lat = location.latitude;
+                const lon = location.longitude;
+
+                // Fetch weather
+                const weatherResponse = await fetch(
+                    `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current_weather=true`
+                );
+
+                const weatherData = await weatherResponse.json();
+
+                const temp = weatherData.current_weather.temperature;
+                const wind = weatherData.current_weather.windspeed;
+
+                document.getElementById("result").innerHTML = `
+          <h2>${location.name}</h2>
+          <p>Temperature: ${temp}°C</p>
+          <p>Wind Speed: ${wind} km/h</p>
+        `;
+            } catch (error) {
+                console.error(error);
+                document.getElementById("result").innerHTML =
+                    "Something went wrong";
+            }
+        }
+    </script>
+</body>
+
+</html>
